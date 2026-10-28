@@ -18,10 +18,16 @@ from mininet.node import Node
 
 '''
 Topology
-Based on the firewall topology from Lecture 3, adding a portal node 
+Based on the firewall topology from Lecture 3, extended to be the topology of the figure 
 
 The portal lives in the root namespace, so the web application (Flask) running in a normal terminal
 can receive HTTP requests from h1..h4 && call the ONOS REST API on localhost:8181.
+
+                    s2
+                  /    \
+        h1 ---- s1      s3 ---- h3
+        h2 ----/  \
+                   s4 ---- h4
 
 '''
 
@@ -38,20 +44,21 @@ class MyTopo(Topo):
         switches=[]
         hosts = []
 
-        for i in range(2):
+        for i in range(4):
             #switches.append(self.addSwitch('s'+str(i + 1)))
             switches.append(self.addSwitch('s'+str(i + 1), cls = OVSSwitch, protocols='OpenFlow13'))
             
         for i in range(4):
-            hosts.append(self.addHost('h'+str(i+1), ip='10.0.0.'+str(i+1)+'/24'))   # Fixed IP with /24 mask, same subnet as the portal     
+            hosts.append(self.addHost('h'+str(i+1)))
 
-        self.addLink(switches[0], switches[1],bw=100, max_queue_size=1000)  # s1-eth1 <-> s2-eth1
-        
-        self.addLink(switches[0], hosts[0], bw=100, max_queue_size=1000)    # s1-eth2 <-> h1
-        self.addLink(switches[0], hosts[1], bw=100, max_queue_size=1000)    # s1-eth3 <-> h2
-
-        self.addLink(switches[1], hosts[2], bw=100, max_queue_size=1000)    # s2-eth2 <-> h3
-        self.addLink(switches[1], hosts[3], bw=100, max_queue_size=1000)    # s2-eth3 <-> h4
+        self.addLink(switches[0], switches[1], bw=100, max_queue_size=1000)    # s1-eth1 <-> s2-eth1
+        self.addLink(switches[1], switches[2], bw=100, max_queue_size=1000)    # s2-eth2 <-> s3-eth1
+        self.addLink(switches[0], switches[3], bw=100, max_queue_size=1000)    # s1-eth2 <-> s4-eth1
+ 
+        self.addLink(switches[0], hosts[0], bw=100, max_queue_size=1000)       # s1-eth3 <-> h1
+        self.addLink(switches[0], hosts[1], bw=100, max_queue_size=1000)       # s1-eth4 <-> h2
+        self.addLink(switches[2], hosts[2], bw=100, max_queue_size=1000)       # s3-eth2 <-> h3
+        self.addLink(switches[3], hosts[3], bw=100, max_queue_size=1000)       # s4-eth2 <-> h4
 
 
 topos = { 'mytopo': ( lambda: MyTopo() ) }  # this makes it possible to run the mininet with the parameter "--topo mytopo"
@@ -87,37 +94,26 @@ def perfTest():
     hosts[3].setMAC("00:00:00:00:00:04", intf='h4-eth0')
 
     switches = net.switches
-
-
-    portal = Node('portal', inNamespace=False)                          # Portal node. In the root namespace with one interface into s1
-    net.addLink(portal, switches[0], bw=100, max_queue_size=1000)       # portal-eth0 <-> s1-eth4
-    portal.setIP(PORTAL_IP, intf='portal-eth0')
-    portal.setMAC(PORTAL_MAC, intf='portal-eth0')
-
-
     switches[0].setMAC("00:00:00:01:00:01", intf='s1-eth1')
     switches[0].setMAC("00:00:00:01:00:02", intf='s1-eth2')
     switches[0].setMAC("00:00:00:01:00:03", intf='s1-eth3')
-    switches[0].setMAC("00:00:00:01:00:04", intf='s1-eth4')             # Interface to s1
-
+    switches[0].setMAC("00:00:00:01:00:04", intf='s1-eth4')    
+ 
     switches[1].setMAC("00:00:00:02:00:01", intf='s2-eth1')
-    switches[1].setMAC("00:00:00:02:00:02", intf='s2-eth2')
-    switches[1].setMAC("00:00:00:02:00:03", intf='s2-eth3')
+    switches[1].setMAC("00:00:00:02:00:02", intf='s2-eth2')    
+
+    switches[2].setMAC("00:00:00:03:00:01", intf='s3-eth1')
+    switches[2].setMAC("00:00:00:03:00:02", intf='s3-eth2')
+ 
+    switches[3].setMAC("00:00:00:04:00:01", intf='s4-eth1')
+    switches[3].setMAC("00:00:00:04:00:02", intf='s4-eth2')
 
     net.start()
-
-
-    # Disable IPv6 to reduce noise in Wireshark
-    #for h in hosts:
-    #    h.cmd('sysctl -w net.ipv6.conf.all.disable_ipv6=1')
-    #    h.cmd('sysctl -w net.ipv6.conf.default.disable_ipv6=1')
-    #portal.cmd('sysctl -w net.ipv6.conf.portal-eth0.disable_ipv6=1')
 
 
     print("Dumping host connections")
     dumpNodeConnections(net.hosts)
     dumpNetConnections(net)
-    print("Portal: " + PORTAL_IP + " (" + PORTAL_MAC + ") connected to s1-eth4")   # portal dump
     CLI(net)
     net.stop()
 
