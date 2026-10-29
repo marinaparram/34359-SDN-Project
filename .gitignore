@@ -228,3 +228,7 @@ __pycache__/
 .vscode/
 *.log
 .venv/
+
+
+#ignore the compilation files from the maven app
+target/
