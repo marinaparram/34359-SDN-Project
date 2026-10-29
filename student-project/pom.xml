@@ -40,6 +40,12 @@
         <onos.app.category>default</onos.app.category>
         <onos.app.url>http://onosproject.org</onos.app.url>
         <onos.app.readme>ONOS OSGi bundle archetype.</onos.app.readme>
+        
+        <web.context>/onos/student-project</web.context>
+        <api.version>1.0.0</api.version>
+        <api.title>Authentication Project REST API</api.title>
+        <api.description>REST API of the authentication service</api.description>
+        <api.package>org.student.project</api.package>
     </properties>
 
     <dependencies>
