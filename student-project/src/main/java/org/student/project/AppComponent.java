@@ -52,13 +52,13 @@ public class AppComponent implements SomeInterface {
     @Activate
     protected void activate() {
         cfgService.registerProperties(getClass());
-        log.info("Started");
+        log.info("Project App Started");
     }
 
     @Deactivate
     protected void deactivate() {
         cfgService.unregisterProperties(getClass(), false);
-        log.info("Stopped");
+        log.info("Project App Stopped");
     }
 
     @Modified

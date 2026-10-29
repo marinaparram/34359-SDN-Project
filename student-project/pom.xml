@@ -31,19 +31,15 @@
     <url>http://onosproject.org</url>
 
     <properties>
-        <api.version>1.0.0</api.version>
-        <api.description>Sample application REST API</api.description>
-        <api.package>org.student.project</api.package>
-        <api.title>Sample app REST API</api.title>
-        <web.context>/onos/student-project</web.context>
-        <!-- Uncomment to generate ONOS app from this module.
-        <onos.app.name>org.foo.app</onos.app.name>
-        <onos.app.title>Foo App</onos.app.title>
-        <onos.app.origin>Foo, Inc.</onos.app.origin>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <onos.version>2.1.0</onos.version>
+
+        <onos.app.name>org.student.project</onos.app.name>
+        <onos.app.title>Authentication Project</onos.app.title>
+        <onos.app.origin>Marina, Inc.</onos.app.origin>
         <onos.app.category>default</onos.app.category>
         <onos.app.url>http://onosproject.org</onos.app.url>
         <onos.app.readme>ONOS OSGi bundle archetype.</onos.app.readme>
-        -->
     </properties>
 
     <dependencies>
