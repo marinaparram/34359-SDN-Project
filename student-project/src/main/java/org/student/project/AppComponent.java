@@ -76,50 +76,89 @@ public class AppComponent implements AuthService {
     
 
 
+
+
+
     @Activate
     protected void activate() {
         appId = coreService.registerApplication(APP_NAME);
-        log.info("Auth app started: appId={} (id {}), ONOS knows {} hosts and {} intents", appId.name(), appId.id(),
+        log.info("App org.student.project started: appId={} (id {}), ONOS knows {} hosts and {} intents", appId.name(), appId.id(),
             hostService.getHostCount(), intentService.getIntentCount());
     }
 
     @Deactivate
     protected void deactivate() {
+        for (Intent intent:intentService.getIntents()){
+            if (appId.equals((intent.appId()))){
+                intentService.withdraw(intent);
+            }
+        }
         authenticatedHosts.clear();
-        log.info("Auth app stopped");
+        log.info("App org.student.project stopped");
     }
+
+
+
 
 
 
 
     @Override
     public AuthResult authenticate(HostId hostId) {
-        if (hostService.getHost(hostId) == null) {
+        if (hostService.getHost(hostId) == null) {  // Host not known
             log.warn("Authentication rejected: ONOS does not know host {}", hostId);
             return AuthResult.HOST_NOT_FOUND;
         }
- 
-
-        if (!authenticatedHosts.add(hostId)) {      // authenticatedHosts.add returns False if the host was already in the set (if not, it is added)
-            log.info("Host {} was already authenticated", hostId);
+        if (!authenticatedHosts.add(hostId)) {      // Host already autenticated: authenticatedHosts.add returns False if the host was already in the set (if not, it is added)
+            log.info("Authentication rejected: Host {} was already authenticated", hostId);
             return AuthResult.ALREADY_AUTHENTICATED;
         }
 
-
         int intentsCreated = 0;
-        for (HostId host : authenticatedHosts){
+        for (HostId host : authenticatedHosts){     // Authenticated host -> intents creation
             if (!host.equals(hostId)){
                 connect(hostId, host);
                 intentsCreated++;
             }
         }
 
-
-        // log for reporting
-        log.info("Host {} authenticated, {} intents created. Authenticated hosts now: {}", hostId, intentsCreated, authenticatedHosts);
-        // create HostToHost intents with the other authenticated hosts
+        log.info("Authentication successful: host {} authenticated, {} intents created. Authenticated hosts now: {}", hostId, intentsCreated, authenticatedHosts);
         return AuthResult.AUTHENTICATED;
     }
+
+    @Override
+    public boolean logout(HostId hostId) {
+        if (hostService.getHost(hostId) == null) {  // Host not known
+            log.warn("Logout rejected: ONOS does not know host {}", hostId);
+            return false;
+        }
+        if (!authenticatedHosts.remove(hostId)){    // Host not autenticated: authenticatedHosts.remove returns False if the host was not in the set (if it is, it is removed)
+            log.info("Logout rejected: host {} was not authenticated", hostId);
+            return false;
+        }
+
+        int intentsRemoved = 0;
+        for (HostId host : authenticatedHosts) {    //Removal of intents associated to the host
+            Intent intent = intentService.getIntent(intentKey(hostId, host));
+            if (intent != null) {
+                intentService.withdraw(intent);
+                intentsRemoved++;
+            }
+        }
+
+        log.info("Logout successful: host {} isolated, {} intent(s) withdrawn. Authenticated hosts now: {}", hostId, intentsRemoved, authenticatedHosts);
+        return true;
+    }
+
+
+    @Override
+    public Set<HostId> getAuthenticatedHosts() {
+        return Collections.unmodifiableSet(authenticatedHosts);
+    }
+
+
+
+
 
     private void connect(HostId one, HostId two) {
         HostToHostIntent intent = HostToHostIntent.builder()
@@ -144,20 +183,6 @@ public class AppComponent implements AuthService {
             second = orderChange;
         }
         return Key.of(first + second, appId);
-    }
-
-
-
- 
-    @Override
-    public boolean logout(HostId hostId) {
-        log.info("not implemented", hostId);
-        return false;
-    }
- 
-    @Override
-    public Set<HostId> getAuthenticatedHosts() {
-        return Collections.unmodifiableSet(authenticatedHosts);
     }
 
 }
