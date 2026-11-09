@@ -29,8 +29,11 @@ import org.slf4j.LoggerFactory;
 import org.onosproject.core.ApplicationId;
 import org.onosproject.core.CoreService;
 import org.onosproject.net.HostId;
+import org.onosproject.net.flow.DefaultTrafficSelector;
+import org.onosproject.net.flow.DefaultTrafficTreatment;
 import org.onosproject.net.host.HostService;
 import org.onosproject.net.intent.IntentService;
+import org.onosproject.net.intent.HostToHostIntent;
 import org.onosproject.net.intent.Intent;
 import org.onosproject.net.intent.Key;
 
@@ -101,15 +104,54 @@ public class AppComponent implements AuthService {
             log.info("Host {} was already authenticated", hostId);
             return AuthResult.ALREADY_AUTHENTICATED;
         }
- 
-        log.info("Host {} authenticated. Authenticated hosts now: {}", hostId, authenticatedHosts);
+
+
+        int intentsCreated = 0;
+        for (HostId host : authenticatedHosts){
+            if (!host.equals(hostId)){
+                connect(hostId, host);
+                intentsCreated++;
+            }
+        }
+
+
+        // log for reporting
+        log.info("Host {} authenticated, {} intents created. Authenticated hosts now: {}", hostId, intentsCreated, authenticatedHosts);
         // create HostToHost intents with the other authenticated hosts
         return AuthResult.AUTHENTICATED;
     }
+
+    private void connect(HostId one, HostId two) {
+        HostToHostIntent intent = HostToHostIntent.builder()
+                .appId(appId)
+                .key(intentKey(one, two))
+                .one(one)
+                .two(two)
+                .selector(DefaultTrafficSelector.emptySelector())
+                .treatment(DefaultTrafficTreatment.emptyTreatment())
+                .build();
+        intentService.submit(intent);
+        log.info("Intent submitted: {} <-> {} (key {})", one, two, intent.key());
+    }
+
+    private Key intentKey(HostId one, HostId two) {     // key saved in host order so that (a,b) and (b,a) hosts have the same key
+        String first = one.toString();
+        String second = two.toString();
+
+        if (first.compareTo(second) > 0){
+            String orderChange = first;
+            first = second;
+            second = orderChange;
+        }
+        return Key.of(first + second, appId);
+    }
+
+
+
  
     @Override
     public boolean logout(HostId hostId) {
-        log.info("logout({}) called - not implemented yet (step 4.4)", hostId);
+        log.info("not implemented", hostId);
         return false;
     }
  
