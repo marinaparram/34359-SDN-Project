@@ -26,8 +26,19 @@ import org.osgi.service.component.annotations.ReferenceCardinality;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import org.onosproject.core.ApplicationId;
+import org.onosproject.core.CoreService;
+import org.onosproject.net.HostId;
+import org.onosproject.net.host.HostService;
+import org.onosproject.net.intent.IntentService;
+import org.onosproject.net.intent.Intent;
+import org.onosproject.net.intent.Key;
+
 import java.util.Dictionary;
 import java.util.Properties;
+import java.util.Collections;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static org.onlab.util.Tools.get;
 
@@ -35,44 +46,64 @@ import static org.onlab.util.Tools.get;
  * Skeletal ONOS application component.
  */
 @Component(immediate = true,
-           service = {SomeInterface.class},
-           property = {
-               "someProperty=Some Default String Value",
-           })
-public class AppComponent implements SomeInterface {
+           service = {AuthService.class})
+
+public class AppComponent implements AuthService {
+
+    private static final String APP_NAME = "org.student.project";
 
     private final Logger log = LoggerFactory.getLogger(getClass());
 
-    /** Some configurable property. */
-    private String someProperty;
 
+    // ONOS Service inyection
     @Reference(cardinality = ReferenceCardinality.MANDATORY)
-    protected ComponentConfigService cfgService;
+    protected CoreService coreService;
+ 
+    @Reference(cardinality = ReferenceCardinality.MANDATORY)
+    protected HostService hostService;
+ 
+    @Reference(cardinality = ReferenceCardinality.MANDATORY)
+    protected IntentService intentService;
+ 
+    private ApplicationId appId;
+
+
+
+    private final Set<HostId> authenticatedHosts = ConcurrentHashMap.newKeySet();
+    
+
 
     @Activate
     protected void activate() {
-        cfgService.registerProperties(getClass());
-        log.info("Project App Started");
+        appId = coreService.registerApplication(APP_NAME);
+        log.info("Auth app started: appId={} (id {}), ONOS knows {} hosts and {} intents", appId.name(), appId.id(),
+            hostService.getHostCount(), intentService.getIntentCount());
     }
 
     @Deactivate
     protected void deactivate() {
-        cfgService.unregisterProperties(getClass(), false);
-        log.info("Project App Stopped");
+        authenticatedHosts.clear();
+        log.info("Auth app stopped");
     }
 
-    @Modified
-    public void modified(ComponentContext context) {
-        Dictionary<?, ?> properties = context != null ? context.getProperties() : new Properties();
-        if (context != null) {
-            someProperty = get(properties, "someProperty");
-        }
-        log.info("Reconfigured");
-    }
+
+
 
     @Override
-    public void someMethod() {
-        log.info("Invoked");
+    public AuthResult authenticate(HostId hostId) {
+        log.info("authenticate({}) called - not implemented yet (step 4.2)", hostId);
+        return AuthResult.HOST_NOT_FOUND;
+    }
+ 
+    @Override
+    public boolean logout(HostId hostId) {
+        log.info("logout({}) called - not implemented yet (step 4.4)", hostId);
+        return false;
+    }
+ 
+    @Override
+    public Set<HostId> getAuthenticatedHosts() {
+        return Collections.unmodifiableSet(authenticatedHosts);
     }
 
 }

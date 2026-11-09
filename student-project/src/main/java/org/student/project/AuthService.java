@@ -15,8 +15,26 @@
  */
 package org.student.project;
 
-public interface SomeInterface {
+import java.util.Set;
 
-    void someMethod();
+import org.onosproject.net.HostId;
+
+public interface AuthService {
+
+    /**
+     * InnerAuthService
+     */
+    enum InnerAuthService {     // Results from an authentication request
+        AUTHENTICATED,
+        ALREADY_AUTHENTICATED,
+        HOST_NOT_FOUND
+        
+    }
+
+    AuthResult authenticate(HostId hostId);
+
+    boolean logout(HostId hostId);
+
+    Set<HostId> getAuthenticatedHosts();
 
 }
