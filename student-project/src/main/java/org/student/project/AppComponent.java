@@ -82,6 +82,11 @@ public class AppComponent implements AuthService {
     @Activate
     protected void activate() {
         appId = coreService.registerApplication(APP_NAME);
+        for (Intent intent:intentService.getIntents()){
+            if (appId.equals((intent.appId()))){
+                intentService.withdraw(intent);
+            }
+        }
         log.info("App org.student.project started: appId={} (id {}), ONOS knows {} hosts and {} intents", appId.name(), appId.id(),
             hostService.getHostCount(), intentService.getIntentCount());
     }
