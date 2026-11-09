@@ -17,27 +17,65 @@ package org.student.project;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.onosproject.rest.AbstractWebResource;
+import org.onlab.packet.MacAddress;
+import org.onosproject.net.HostId;
+
 
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
 import javax.ws.rs.core.Response;
+import javax.ws.rs.POST;
+import javax.ws.rs.PathParam;
+import javax.ws.rs.Produces;
+import javax.ws.rs.core.MediaType;
 
-/**
- * Sample web resource.
- */
-@Path("sample")
+
+@Path("hosts")
 public class AppWebResource extends AbstractWebResource {
+ 
+    // Authenticates a host. Called by the web application after checking the credentials
+    @POST
+    @Path("{mac}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response authenticate(@PathParam("mac") String mac) {
+        MacAddress macAddress;
 
-    /**
-     * Get hello world greeting.
-     *
-     * @return 200 OK
-     */
-    @GET
-    @Path("")
-    public Response getGreeting() {
-        ObjectNode node = mapper().createObjectNode().put("hello", "world");
-        return ok(node).build();
+        // Exception if the MAC value is not valid (incorrect format)
+        try {
+            macAddress = MacAddress.valueOf(mac);
+        } catch (IllegalArgumentException e) {
+            ObjectNode error = mapper().createObjectNode()
+                    .put("host", mac)
+                    .put("result", "INVALID_MAC")
+                    .put("message", "Not a valid MAC address");
+            return Response.status(Response.Status.BAD_REQUEST).entity(error).build();
+        }
+
+        HostId hostId = HostId.hostId(macAddress);
+
+
+
+ 
+        AuthService.AuthResult result = get(AuthService.class).authenticate(hostId);
+ 
+
+
+        
+        ObjectNode node = mapper().createObjectNode()
+                .put("host", hostId.toString())
+                .put("result", result.name());
+ 
+        switch (result) {
+            case AUTHENTICATED:
+                node.put("message", "Host authenticated");
+                return ok(node).build();
+            case ALREADY_AUTHENTICATED:
+                node.put("message", "Host was already authenticated");
+                return ok(node).build();
+            case HOST_NOT_FOUND:
+            default:
+                node.put("message", "ONOS does not know this host");
+                return Response.status(Response.Status.NOT_FOUND).entity(node).build();
+        }
     }
-
 }

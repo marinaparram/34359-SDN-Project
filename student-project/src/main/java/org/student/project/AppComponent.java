@@ -91,8 +91,20 @@ public class AppComponent implements AuthService {
 
     @Override
     public AuthResult authenticate(HostId hostId) {
-        log.info("authenticate({}) called - not implemented yet (step 4.2)", hostId);
-        return AuthResult.HOST_NOT_FOUND;
+        if (hostService.getHost(hostId) == null) {
+            log.warn("Authentication rejected: ONOS does not know host {}", hostId);
+            return AuthResult.HOST_NOT_FOUND;
+        }
+ 
+
+        if (!authenticatedHosts.add(hostId)) {      // authenticatedHosts.add returns False if the host was already in the set (if not, it is added)
+            log.info("Host {} was already authenticated", hostId);
+            return AuthResult.ALREADY_AUTHENTICATED;
+        }
+ 
+        log.info("Host {} authenticated. Authenticated hosts now: {}", hostId, authenticatedHosts);
+        // create HostToHost intents with the other authenticated hosts
+        return AuthResult.AUTHENTICATED;
     }
  
     @Override
