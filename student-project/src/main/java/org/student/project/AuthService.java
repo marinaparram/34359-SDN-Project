@@ -21,10 +21,7 @@ import org.onosproject.net.HostId;
 
 public interface AuthService {
 
-    /**
-     * InnerAuthService
-     */
-    enum InnerAuthService {     // Results from an authentication request
+    enum AuthResult  {     // Results from an authentication request
         AUTHENTICATED,
         ALREADY_AUTHENTICATED,
         HOST_NOT_FOUND
