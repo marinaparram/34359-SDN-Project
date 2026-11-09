@@ -175,7 +175,7 @@ public class AppComponent implements AuthService {
                 .treatment(DefaultTrafficTreatment.emptyTreatment())
                 .build();
         intentService.submit(intent);
-        log.info("Intent submitted: {} <-> {} (key {})", one, two, intent.key());
+        log.info("Intent created: {} <-> {} (key {})", one, two, intent.key());
     }
 
     private Key intentKey(HostId one, HostId two) {     // key saved in host order so that (a,b) and (b,a) hosts have the same key
