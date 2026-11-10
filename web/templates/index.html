@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Authentication Service</title>
+  <style>
+    body   { font-family: sans-serif; margin: 40px; }
+    .ok    { color: green; }
+    .info  { color: #b36b00; }
+    .error { color: red; }
+  </style>
+</head>
+<body>
+  <h2>34359 SDN - Authentication Service</h2>
+  <p>Select your host and type its password to get network connectivity.</p>
+ 
+  <form method="POST" action="/login">
+    Host:
+    <select name="host">
+      {% for h in hosts %}
+      <option value="{{ h.host }}">{{ h.host }}</option>
+      {% endfor %}
+    </select><br><br>
+    Password: <input type="password" name="password"><br><br>
+    <input type="submit" value="Login">
+  </form>
+ 
+  {% if message %}<p class="{{ kind }}"><b>{{ message }}</b></p>{% endif %}
+</body>
+</html>
+ 

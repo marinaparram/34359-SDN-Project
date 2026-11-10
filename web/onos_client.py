@@ -14,7 +14,7 @@ AUTH    = (ONOS_USER, ONOS_PASS)
 TIMEOUT = 5   
  
 
-# Reads the JSON answer and prints
+# Reads the JSON answer and prints result message
 def _result(resp) -> tuple[str, str]:
     try:
         data = resp.json()

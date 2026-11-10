@@ -54,7 +54,6 @@ def init_db():
 
 @click.command("init-db")
 def init_db_command():
-    """Clear the existing data and create new tables."""
     init_db()
     click.echo("Initialized the database.")
 
@@ -66,6 +65,12 @@ def init_app(app):
     app.cli.add_command(init_db_command)
 
 
+
+##### Queries
+ 
+# Hosts for the drop-down list of the web page
+def get_hosts():
+    return get_db().execute("SELECT host FROM users ORDER BY host").fetchall()
 
 
 ##### Credential check
