@@ -20,11 +20,13 @@ LOGIN_ANSWERS = {
 }
 
 
-
+def show_page(message=None, kind=None, status=200):
+    """Renders the page: form + (optional) message of the last action."""
+    return render_template("index.html", hosts=db.get_hosts(), message=message, kind=kind), status
 
 @app.get("/")
 def index():
-    return render_template("index.html", hosts=db.get_hosts(), message=None, kind=None), 200
+    return show_page()
 
 
 @app.post("/login")
@@ -40,13 +42,13 @@ def login():
         return show_page("ERROR: invalid credentials.", "error", 401)
  
 
-    result = onos_client.authenticate_host(user["mac"])   # Valid credentials -> call the controller with the ID of the host
+    result, onos_message = onos_client.authenticate_host(user["mac"])   # Valid credentials -> call the controller with the ID of the host
 
  
     if result in LOGIN_ANSWERS:     # Show the result
         text, kind, status = LOGIN_ANSWERS[result]
         return show_page(text.format(host=host), kind, status)
-    return show_page(f"ONOS error: {result}", "error", 502)
+    return show_page(f"ONOS error: {onos_message}", "error", 502)
 
  
 if __name__ == "__main__":
