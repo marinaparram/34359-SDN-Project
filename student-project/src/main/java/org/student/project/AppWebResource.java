@@ -82,6 +82,8 @@ public class AppWebResource extends AbstractWebResource {
     }
 
 
+
+    // Locks out a host. Called by the web application after checking the credentials
     @DELETE
     @Path("{mac}")
     @Produces(MediaType.APPLICATION_JSON)

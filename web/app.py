@@ -48,7 +48,7 @@ def login():
     if result in LOGIN_ANSWERS:     # Show the result
         text, kind, status = LOGIN_ANSWERS[result]
         return show_page(text.format(host=host), kind, status)
-    return show_page(f"ONOS error: {onos_message}", "error", 502)
+    return show_page(f"ONOS error: {onos_message}", "error", 502)   # If it is not our JSON, it is a controller error
 
  
 if __name__ == "__main__":
