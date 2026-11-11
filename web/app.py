@@ -11,8 +11,20 @@ db.init_app(app)
 
 
 
-def show_page(message=None, kind=None, status=200):     # Shows the page form && message of the last action
-    return render_template("index.html", hosts=db.get_hosts(), message=message, kind=kind), status
+def show_page(message=None, kind=None, status=200):     # Shows the page form && message of the last action && state table
+    authenticated = onos_client.get_authenticated_hosts()   # MACs of the authenticated hosts, or None if ONOS cannot be asked
+ 
+    hosts = []
+    for user in db.get_hosts():
+        if authenticated is None:
+            state = "Unknown"
+        elif user["mac"] in authenticated:
+            state = "Authenticated"
+        else:
+            state = "Blocked"
+        hosts.append({"host": user["host"], "mac": user["mac"], "state": state})
+
+    return render_template("index.html", hosts=db.get_hosts(), message=message, kind=kind, onos_ok=authenticated is not None), status
 
 
 

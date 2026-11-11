@@ -27,6 +27,23 @@
   </form>
  
   {% if message %}<p class="{{ kind }}"><b>{{ message }}</b></p>{% endif %}
+
+
+  <h3>Network state</h3>
+  {% if not onos_ok %}
+  <p class="error">Cannot get the state from the controller (Check if ONOS is running and the app is active)</p>
+  {% endif %}
+  <table>
+    <tr><th>Host</th><th>MAC</th><th>State</th></tr>
+    {% for h in hosts %}
+    <tr>
+      <td>{{ h.host }}</td><td>{{ h.mac }}</td>
+      <td class="{{ h.state }}">{{ h.state }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</body>
+</html>
 </body>
 </html>
  
