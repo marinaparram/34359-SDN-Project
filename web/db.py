@@ -76,9 +76,9 @@ def init_app(app):
 
 ##### Queries
  
-# Hosts for the drop-down list of the web page
+# Hosts for the drop-down list of the web page && hosts and macs for the status table
 def get_hosts():
-    return get_db().execute("SELECT host FROM users ORDER BY host").fetchall()
+    return get_db().execute("SELECT host, mac FROM users ORDER BY host").fetchall()
 
 
 
