@@ -133,10 +133,6 @@ public class AppComponent implements AuthService {
 
     @Override
     public boolean logout(HostId hostId) {
-        if (hostService.getHost(hostId) == null) {  // Host not known
-            log.warn("Logout rejected: ONOS does not know host {}", hostId);
-            return false;
-        }
         if (!authenticatedHosts.remove(hostId)){    // Host not autenticated: authenticatedHosts.remove returns False if the host was not in the set (if it is, it is removed)
             log.info("Logout rejected: host {} was not authenticated", hostId);
             return false;

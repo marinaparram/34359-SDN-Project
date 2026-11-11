@@ -55,9 +55,7 @@ public class AppWebResource extends AbstractWebResource {
     @Produces(MediaType.APPLICATION_JSON)
     public Response authenticate(@PathParam("mac") String mac) {
         HostId hostId = toHostId(mac);      // correct formating of the MAC for ONOS
-        if (hostId == null) {               // exception handling -> when the input MAC is not valid or incorrect
-            return invalidMac(mac);
-        }
+
 
 
         AuthService.AuthResult result = get(AuthService.class).authenticate(hostId);
@@ -83,15 +81,13 @@ public class AppWebResource extends AbstractWebResource {
 
 
 
-    // Locks out a host. Called by the web application after checking the credentials
+    // Logsout a host. Called by the web application after checking the credentials
     @DELETE
     @Path("{mac}")
     @Produces(MediaType.APPLICATION_JSON)
     public Response logout(@PathParam("mac") String mac) {
         HostId hostId = toHostId(mac);
-        if (hostId == null) {
-            return invalidMac(mac);
-        }
+
  
         boolean loggedOut = get(AuthService.class).logout(hostId);
  
@@ -113,16 +109,9 @@ public class AppWebResource extends AbstractWebResource {
         try {
             return HostId.hostId(MacAddress.valueOf(mac));
         } catch (IllegalArgumentException e) {
-            return null;        // for invalid MAC
+            return null;        // for invalid MAC || not found host
         }
     }
- 
-    private Response invalidMac(String mac) {
-        ObjectNode error = mapper().createObjectNode()
-                .put("host", mac)
-                .put("result", "INVALID_MAC")
-                .put("message", "Not a valid MAC address");
-        return Response.status(Response.Status.BAD_REQUEST).entity(error).build();
-    }
+
 
 }

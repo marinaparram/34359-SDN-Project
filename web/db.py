@@ -16,6 +16,8 @@ INITIAL_USERS = [
 ]
 
 
+
+
 ##### Connect to the database
 # Any queries and operations are performed using the connection (tied to the request), 
 # which is closed after the response is sent
@@ -36,14 +38,16 @@ def close_db(e=None):
 
 
 
-##### Create the tables (of schema.db)
+
+
+##### Create the tables
 def init_db():
     db = get_db()
 
     with current_app.open_resource("schema.sql") as f:
         db.executescript(f.read().decode("utf8"))
 
-    ## demo users addition
+    ## demo users addition (to be deleted)
     for host, mac, password in INITIAL_USERS:
         db.execute(
             "INSERT INTO users (host, mac, password_hash) VALUES (?, ?, ?)",
@@ -59,10 +63,14 @@ def init_db_command():
 
 
 
+
+
 ##### Register with the application
 def init_app(app):
     app.teardown_appcontext(close_db)
     app.cli.add_command(init_db_command)
+
+
 
 
 
@@ -71,6 +79,8 @@ def init_app(app):
 # Hosts for the drop-down list of the web page
 def get_hosts():
     return get_db().execute("SELECT host FROM users ORDER BY host").fetchall()
+
+
 
 
 ##### Credential check

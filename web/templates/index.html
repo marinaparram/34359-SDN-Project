@@ -12,7 +12,7 @@
 </head>
 <body>
   <h2>34359 SDN - Authentication Service</h2>
-  <p>Select your host and type its password to get network connectivity.</p>
+  <p>Select your host and type its password to get OR remove network connectivity.</p>
  
   <form method="POST" action="/login">
     Host:
@@ -23,6 +23,7 @@
     </select><br><br>
     Password: <input type="password" name="password"><br><br>
     <input type="submit" value="Login">
+    <input type="submit" value="Logout" formaction="/logout">
   </form>
  
   {% if message %}<p class="{{ kind }}"><b>{{ message }}</b></p>{% endif %}
