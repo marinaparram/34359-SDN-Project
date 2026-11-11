@@ -133,7 +133,7 @@ public class AppComponent implements AuthService {
 
     @Override
     public boolean logout(HostId hostId) {
-        if (!authenticatedHosts.remove(hostId)){    // Host not autenticated: authenticatedHosts.remove returns False if the host was not in the set (if it is, it is removed)
+        if (!authenticatedHosts.remove(hostId)){    // Host not autenticated or not even found: authenticatedHosts.remove returns False if the host was not in the set (if it is, it is removed)
             log.info("Logout rejected: host {} was not authenticated", hostId);
             return false;
         }

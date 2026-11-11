@@ -35,7 +35,7 @@ def login():
     host = request.form.get("host", "").strip()
     password = request.form.get("password", "")
  
-    if not host or not password:
+    if not password:
         return show_page("Select a host and type its password.", "error", 400)
  
     user = db.check_credentials(host, password)
@@ -66,7 +66,7 @@ def logout():
     host = request.form.get("host", "").strip()
     password = request.form.get("password", "")
  
-    if not host or not password:
+    if not password:
         return show_page("Select a host and type its password.", "error", 400)
  
     user = db.check_credentials(host, password)
