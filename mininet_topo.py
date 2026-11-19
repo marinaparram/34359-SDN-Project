@@ -20,8 +20,6 @@ from mininet.node import Node
 Topology
 Based on the firewall topology from Lecture 3, extended to be the topology of the figure 
 
-The portal lives in the root namespace, so the web application (Flask) running in a normal terminal
-can receive HTTP requests from h1..h4 && call the ONOS REST API on localhost:8181.
 
                     s2
                   /    \
@@ -31,9 +29,6 @@ can receive HTTP requests from h1..h4 && call the ONOS REST API on localhost:818
 
 '''
 
-
-PORTAL_IP  = '10.0.0.100/24'        # IP of the portal (web server)
-PORTAL_MAC = '00:00:00:00:01:00'    # Fixed MAC for the portal
 
 
 class MyTopo(Topo):
@@ -45,7 +40,6 @@ class MyTopo(Topo):
         hosts = []
 
         for i in range(4):
-            #switches.append(self.addSwitch('s'+str(i + 1)))
             switches.append(self.addSwitch('s'+str(i + 1), cls = OVSSwitch, protocols='OpenFlow13'))
             
         for i in range(4):
