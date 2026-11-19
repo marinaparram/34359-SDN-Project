@@ -24,9 +24,9 @@
  
   <form method="POST" action="/login">
     Host:
-    <select name="host">
+    <select name="ip">
       {% for h in hosts %}
-      <option value="{{ h.host }}">{{ h.host }}</option>
+      <option value="{{ h.ip }}">{{ h.ip }}</option>
       {% endfor %}
     </select><br><br>
     Password: <input type="password" name="password"><br><br>
@@ -39,19 +39,22 @@
 
   <h3>Network state</h3>
   {% if not onos_ok %}
-  <p class="error">Cannot get the state from the controller (Check if ONOS is running and the app is active)</p>
+  <p class="error">Cannot contact ONOS (check that it is running).</p>
+  {% elif not hosts %}
+  <p class="info">No hosts discovered yet (run pingall in Mininet).</p>
+  {% endif %}
+  {% if onos_ok and not app_ok %}
+  <p class="error">Cannot get the state from the authentication app (check that it is active).</p>
   {% endif %}
   <table>
-    <tr><th>Host</th><th>MAC</th><th>State</th></tr>
+    <tr><th>Host (IP)</th><th>MAC</th><th>State</th></tr>
     {% for h in hosts %}
     <tr>
-      <td>{{ h.host }}</td><td>{{ h.mac }}</td>
+      <td>{{ h.ip }}</td><td>{{ h.mac }}</td>
       <td class="{{ h.state }}">{{ h.state }}</td>
     </tr>
     {% endfor %}
   </table>
-</body>
-</html>
 </body>
 </html>
  

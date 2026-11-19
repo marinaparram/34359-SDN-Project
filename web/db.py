@@ -7,13 +7,6 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 
 
-#### demo users (to be deleted)
-INITIAL_USERS = [
-    ("h1", "00:00:00:00:00:01", "h1pass"),
-    ("h2", "00:00:00:00:00:02", "h2pass"),
-    ("h3", "00:00:00:00:00:03", "h3pass"),
-    ("h4", "00:00:00:00:00:04", "h4pass"),
-]
 
 
 
@@ -47,19 +40,32 @@ def init_db():
     with current_app.open_resource("schema.sql") as f:
         db.executescript(f.read().decode("utf8"))
 
-    ## demo users addition (to be deleted)
-    for host, mac, password in INITIAL_USERS:
-        db.execute(
-            "INSERT INTO users (host, mac, password_hash) VALUES (?, ?, ?)",
-            (host, mac, generate_password_hash(password)),
-        )
     db.commit()
+
+
+
 
 
 @click.command("init-db")
 def init_db_command():
     init_db()
     click.echo("Initialized the database.")
+
+
+#### Addition of users (to be changed in the update of registering users)!!!!
+@click.command("add-user")
+@click.argument("host")
+@click.argument("mac")
+@click.option("--password", prompt=True, hide_input=True)
+def add_user_command(host, mac, password):
+    mac = mac.upper()   # Onos MACs are in uppercase
+    db = get_db()
+    db.execute(
+            "INSERT INTO users (host, mac, password_hash) VALUES (?, ?, ?)",
+            (host, mac, generate_password_hash(password)),
+        )
+    db.commit()
+    click.echo(f"User {host} ({mac}) added.")
 
 
 
@@ -69,16 +75,8 @@ def init_db_command():
 def init_app(app):
     app.teardown_appcontext(close_db)
     app.cli.add_command(init_db_command)
+    app.cli.add_command(add_user_command)
 
-
-
-
-
-##### Queries
- 
-# Hosts for the drop-down list of the web page && hosts and macs for the status table
-def get_hosts():
-    return get_db().execute("SELECT host, mac FROM users ORDER BY host").fetchall()
 
 
 
@@ -87,11 +85,11 @@ def get_hosts():
 
 DUMMY_HASH = generate_password_hash("dummy-password")
  
-#Returns the user (host, mac) if host && password are correct, otherwise None
+#Returns the user (host, mac) if MAC && password are correct, otherwise None
 # "None" in all both "unknown host" and "wrong password" cases for preventing user enumeration (OWASP authentication cheat sheet)
-def check_credentials(host, password):
+def check_credentials(mac, password):
     user = get_db().execute(
-        "SELECT host, mac, password_hash FROM users WHERE host = ?", (host,)
+        "SELECT host, mac, password_hash FROM users WHERE mac = ?", (mac,)
     ).fetchone()
 
  

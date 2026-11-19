@@ -12,25 +12,27 @@ db.init_app(app)
 
 
 def show_page(message=None, kind=None, status=200):     # Shows the page form && message of the last action && state table
+    network_hosts = onos_client.get_network_hosts()         # hosts discovered by onos, None if ONOS cannot be asked
     authenticated = onos_client.get_authenticated_hosts()   # MACs of the authenticated hosts, or None if ONOS cannot be asked
  
-    hosts_State = []
-    for user in db.get_hosts():
+    hosts = []
+    for host in network_hosts or []:
         if authenticated is None:
             state = "Unknown"
-        elif user["mac"] in authenticated:
+        elif host["mac"] in authenticated:
             state = "Authenticated"
         else:
             state = "Blocked"
-        hosts_State.append({"host": user["host"], "mac": user["mac"], "state": state})
+        hosts.append({"ip": host["ip"], "mac": host["mac"], "state": state})
 
-    return render_template("index.html", hosts=hosts_State, message=message, kind=kind, onos_ok=authenticated is not None), status
+    return render_template("index.html", hosts=hosts, message=message, kind=kind, onos_ok=network_hosts is not None, app_ok=authenticated is not None), status
 
 
 
 @app.get("/")
 def index():
     return show_page()
+
 
 
 
@@ -44,13 +46,22 @@ LOGIN_ANSWERS = {
 
 @app.post("/login")
 def login():
-    host = request.form.get("host", "").strip()
+    ip = request.form.get("ip", "").strip()
     password = request.form.get("password", "")
  
     if not password:
         return show_page("Select a host and type its password.", "error", 400)
- 
-    user = db.check_credentials(host, password)
+
+
+    network_hosts = onos_client.get_network_hosts()
+    if network_hosts is None:
+        return show_page("Cannot contact ONOS", "error", 503)
+    mac = ""
+    for host in network_hosts:
+        if host["ip"] == ip:
+            mac = host["mac"]
+    
+    user = db.check_credentials(mac, password)
     if user is None:
         return show_page("ERROR: invalid credentials.", "error", 401)
  
@@ -60,7 +71,7 @@ def login():
  
     if result in LOGIN_ANSWERS:     # Show the result
         text, kind, status = LOGIN_ANSWERS[result]
-        return show_page(text.format(host=host), kind, status)
+        return show_page(text.format(host=user["host"]), kind, status)
     return show_page(f"ONOS error: {onos_message}", "error", 502)   # If it is not our JSON, it is a controller error
 
 
@@ -75,11 +86,20 @@ LOGOUT_ANSWERS = {
 
 @app.post("/logout")
 def logout():
-    host = request.form.get("host", "").strip()
+    ip = request.form.get("ip", "").strip()
     password = request.form.get("password", "")
  
     if not password:
         return show_page("Select a host and type its password.", "error", 400)
+
+    network_hosts = onos_client.get_network_hosts()
+    if network_hosts is None:
+        return show_page("Cannot contact ONOS", "error", 503)
+    mac = ""
+    network_hosts = onos_client.get_network_hosts()
+    for host in network_hosts:
+        if host["ip"] == ip:
+            mac = host["mac"]
  
     user = db.check_credentials(host, password)
     if user is None:
@@ -91,7 +111,7 @@ def logout():
  
     if result in LOGOUT_ANSWERS:     # Show the result
         text, kind, status = LOGOUT_ANSWERS[result]
-        return show_page(text.format(host=host), kind, status)
+        return show_page(text.format(host=user["host"]), kind, status)
     return show_page(f"ONOS error: {onos_message}", "error", 502)   # If it is not our JSON, it is a controller error
 
 

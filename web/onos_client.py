@@ -1,12 +1,14 @@
 ## equivalent to flows.py of Lecture 3.3
  
 import requests
+import ipaddress
  
 ONOS_HOST = "localhost"
 ONOS_PORT = 8181
 ONOS_USER = "onos"          #posiblemente cambiar esto
 ONOS_PASS = "rocks"         #posiblemente cambiar esto
-APP_URL   = f"http://{ONOS_HOST}:{ONOS_PORT}/onos/student-project/hosts" #
+APP_URL   = f"http://{ONOS_HOST}:{ONOS_PORT}/onos/student-project/hosts" #  Student Proyect app 
+ONOS_URL = f"http://{ONOS_HOST}:{ONOS_PORT}/onos/v1/hosts"    # ONOS rest api
  
 AUTH    = (ONOS_USER, ONOS_PASS)
 TIMEOUT = 5   
@@ -49,6 +51,25 @@ def get_authenticated_hosts():
         return None
     return [host_id.split("/")[0] for host_id in host_ids]  # only the MAC part
  
+
+
+# GET call (ONOS API):      host discovered in the network
+def get_network_hosts():
+    try:
+        resp = requests.get(ONOS_URL, auth=AUTH, timeout=TIMEOUT)    #   GET /onos/v1/hosts
+        onos_hosts = resp.json()["hosts"]
+    except (requests.RequestException, ValueError, KeyError):
+        return None     #   If onos is not working
+
+    hosts = []
+    for host in onos_hosts:
+        for ip in host["ipAddresses"]:
+            if ipaddress.ip_address(ip).version == 4:       # only host with IPv4 are added
+                hosts.append({"ip": ip, "mac": host["mac"]})
+
+    hosts.sort(key=lambda h: ipaddress.ip_address(h["ip"]))
+    return hosts
+
 
 
 
