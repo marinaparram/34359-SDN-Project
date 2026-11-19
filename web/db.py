@@ -52,30 +52,34 @@ def init_db_command():
     click.echo("Initialized the database.")
 
 
-#### Addition of users (to be changed in the update of registering users)!!!!
-@click.command("add-user")
-@click.argument("host")
-@click.argument("mac")
-@click.option("--password", prompt=True, hide_input=True)
-def add_user_command(host, mac, password):
-    mac = mac.upper()   # Onos MACs are in uppercase
-    db = get_db()
-    db.execute(
-            "INSERT INTO users (host, mac, password_hash) VALUES (?, ?, ?)",
-            (host, mac, generate_password_hash(password)),
-        )
-    db.commit()
-    click.echo(f"User {host} ({mac}) added.")
-
-
-
-
-
 ##### Register with the application
 def init_app(app):
     app.teardown_appcontext(close_db)
     app.cli.add_command(init_db_command)
-    app.cli.add_command(add_user_command)
+
+
+
+##### Web registration
+# Addition of a host (user) with a password. Returns False if the MAC is already registered.
+# Used by the web registration (Sign up) and by the add-user command.
+def add_user(mac, password):
+    mac = mac.upper()   # Onos MACs are in uppercase
+    db = get_db()
+    try:
+        db.execute(
+                "INSERT INTO users (mac, password_hash) VALUES (?, ?)",
+                (mac, generate_password_hash(password)),    # ONOS MACs are in upper case
+            )
+        db.commit()
+    except sqlite3.IntegrityError:      # if MAC already registred in the database
+        return False
+    return True
+
+# Dropdown of registred host (MACs of the hosts that have a password)
+def get_registered_macs():
+    rows = get_db().execute("SELECT mac FROM users").fetchall()
+    return [row["mac"] for row in rows]
+
 
 
 
@@ -83,18 +87,15 @@ def init_app(app):
 
 ##### Credential check
 
-DUMMY_HASH = generate_password_hash("dummy-password")
- 
 #Returns the user (host, mac) if MAC && password are correct, otherwise None
 # "None" in all both "unknown host" and "wrong password" cases for preventing user enumeration (OWASP authentication cheat sheet)
 def check_credentials(mac, password):
     user = get_db().execute(
-        "SELECT host, mac, password_hash FROM users WHERE mac = ?", (mac,)
+        "SELECT mac, password_hash FROM users WHERE mac = ?", (mac,)
     ).fetchone()
 
- 
     if user is None:    # unknown host
-        check_password_hash(DUMMY_HASH, password)   # OWASP recomendation
+        check_password_hash("passOfNonexistentUser", password)
         return None
     if not check_password_hash(user["password_hash"], password):    # wrong password
         return None

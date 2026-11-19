@@ -20,12 +20,17 @@
 </head>
 <body>
   <h2>34359 SDN - Authentication Service</h2>
+
+  {% set registered_hosts = hosts | selectattr("registered") | list %}
+  {% set free_hosts = hosts | rejectattr("registered") | list %}
+
+  <h3>Login / Logout</h3>
+  {% if registered_hosts %}
   <p>Select your host and type its password to get OR remove network connectivity.</p>
- 
   <form method="POST" action="/login">
     Host:
     <select name="ip">
-      {% for h in hosts %}
+      {% for h in registered_hosts %}
       <option value="{{ h.ip }}">{{ h.ip }}</option>
       {% endfor %}
     </select><br><br>
@@ -33,6 +38,28 @@
     <input type="submit" value="Login">
     <input type="submit" value="Logout" formaction="/logout">
   </form>
+  {% else %}
+  <p class="info">No registered hosts yet: register one below.</p>
+  {% endif %}
+
+
+  <h3>Register a host</h3>
+  {% if free_hosts %}
+  <p>Hosts without a password: choose yours and create its password.</p>
+  <form method="POST" action="/register">
+    Host:
+    <select name="ip">
+      {% for h in free_hosts %}
+      <option value="{{ h.ip }}">{{ h.ip }}</option>
+      {% endfor %}
+    </select><br><br>
+    Password: <input type="password" name="password"><br><br>
+    <input type="submit" value="Sign up">
+  </form>
+  {% else %}
+  <p class="info">There are no hosts without a password.</p>
+  {% endif %}
+
  
   {% if message %}<p class="{{ kind }}"><b>{{ message }}</b></p>{% endif %}
 
@@ -47,10 +74,11 @@
   <p class="error">Cannot get the state from the authentication app (check that it is active).</p>
   {% endif %}
   <table>
-    <tr><th>Host (IP)</th><th>MAC</th><th>State</th></tr>
+    <tr><th>Host (IP)</th><th>MAC</th><th>Registered</th><th>State</th></tr>
     {% for h in hosts %}
     <tr>
       <td>{{ h.ip }}</td><td>{{ h.mac }}</td>
+      <td>{{ h.registered }}</td>
       <td class="{{ h.state }}">{{ h.state }}</td>
     </tr>
     {% endfor %}
