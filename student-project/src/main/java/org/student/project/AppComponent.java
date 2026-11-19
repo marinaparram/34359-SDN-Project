@@ -161,6 +161,9 @@ public class AppComponent implements AuthService {
 
 
 
+
+    
+
     private void connect(HostId one, HostId two) {
         HostToHostIntent intent = HostToHostIntent.builder()
                 .appId(appId)
