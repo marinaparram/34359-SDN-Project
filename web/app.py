@@ -101,7 +101,7 @@ def logout():
         if host["ip"] == ip:
             mac = host["mac"]
  
-    user = db.check_credentials(host, password)
+    user = db.check_credentials(mac, password)
     if user is None:
         return show_page("ERROR: invalid credentials.", "error", 401)
  
