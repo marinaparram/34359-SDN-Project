@@ -2,14 +2,18 @@
  
 import requests
 import ipaddress
+import os
  
 ONOS_HOST = "localhost"
 ONOS_PORT = 8181
-ONOS_USER = "onos"          #posiblemente cambiar esto
-ONOS_PASS = "rocks"         #posiblemente cambiar esto
+ONOS_USER = os.environ.get("FLASK_ONOS_USER")   # "onos"        Credentials not written on the code, they come from environment variables (.env)
+ONOS_PASS = os.environ.get("FLASK_ONOS_PASS")   # "rocks"        
 APP_URL   = f"http://{ONOS_HOST}:{ONOS_PORT}/onos/student-project/hosts" #  Student Proyect app 
 ONOS_URL = f"http://{ONOS_HOST}:{ONOS_PORT}/onos/v1/hosts"    # ONOS rest api
- 
+
+
+if not ONOS_USER or not ONOS_PASS:
+    raise SystemExit("ERROR: Set FLASK_ONOS_USER and FLASK_ONOS_PASS in .env (read README.MD) ")
 AUTH    = (ONOS_USER, ONOS_PASS)
 TIMEOUT = 5   
  
