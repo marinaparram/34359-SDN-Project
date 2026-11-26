@@ -4,7 +4,9 @@ cd "$(dirname "$0")"        # work from the web/ folder
 source ../.env
 export FLASK_ONOS_USER FLASK_ONOS_PASS   # export the Flask user:pass
 
-flask --app app init-db     # creates the database
+if [ ! -f auth.db ]; then
+    flask --app app init-db
+fi    # creates the database
 
 if [ ! -f cert.pem ] || [ ! -f key.pem ]; then
     openssl req -x509 -newkey rsa:2048 -nodes \
