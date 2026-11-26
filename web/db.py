@@ -88,14 +88,12 @@ def get_registered_macs():
 ##### Credential check
 
 #Returns the user (host, mac) if MAC && password are correct, otherwise None
-# "None" in all both "unknown host" and "wrong password" cases for preventing user enumeration (OWASP authentication cheat sheet)
 def check_credentials(mac, password):
     user = get_db().execute(
         "SELECT mac, password_hash FROM users WHERE mac = ?", (mac,)
     ).fetchone()
 
     if user is None:    # unknown host
-        check_password_hash("passOfNonexistentUser", password)
         return None
     if not check_password_hash(user["password_hash"], password):    # wrong password
         return None
