@@ -236,3 +236,8 @@ target/
 
 #flask
 web/auth.db
+
+
+# Certificate keys
+web/key.pem
+web/cert.pem
