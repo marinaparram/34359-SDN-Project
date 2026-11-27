@@ -75,7 +75,7 @@ def perfTest():
     If instead the script is executed like "sudo mn --custom auth_topo.py ...." then you can 
     only use the options added to "topos" and "controllers" list, by specifying parameters to the "sudo mn" command.
     '''
-    topo = MyTopo()
+    topo = TreeTopo()
 
     net = Mininet(topo=topo,controller=None,link=TCLink, listenPort=6634)
    
