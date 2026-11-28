@@ -25,7 +25,7 @@ onos = $ONOS_ADMIN_PASS,_g_:admingroup
 $FLASK_ONOS_USER = $FLASK_ONOS_PASS,_g_:flaskgroup
  
 _g_\:admingroup = group,admin,manager,viewer,systembundles,ssh,webconsole
-_g_\:flaskgroup = group,viewer
+_g_\:flaskgroup = group,admin,viewer
 EOF
  
 echo "ONOS users updated: onos (full admin), $FLASK_ONOS_USER (REST API only)"
