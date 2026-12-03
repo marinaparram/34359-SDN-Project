@@ -12,30 +12,37 @@ Before any host can send (or receive) network traffic, each host must first auth
 
 ## How to run
 
-First time execution (only): Copy the file content of '_.env.example_' in the file '_.env_', and set your own passwords:
+First time only:
 
-    cp .env.example .env
+    cp .env.example .env                       # then set your own passwords
+    chmod +x setup_onos_users.sh web/run.sh
 
-Every time execution: (start Terminator and split the window into 4 terminals, as usual in prev. lectures)
-1. Start ONOS (terminal 1) and wait until it has started:
-   
-       bazel run onos-local -- clean
-3. Replace the ONOS default users (terminal 2) (onos:rocks, karaf:karaf, guest:guest):
+Every time (Terminator with 4 terminals; run the commands from the project folder):
+
+1. **Terminal 1** – start ONOS and wait until it has started:
+
+       cd ~/onos && bazel run onos-local -- clean
+
+2. **Terminal 2** – replace the ONOS default users with the users you have created in ".env":
 
        ./setup_onos_users.sh
-5. Build and install the ONOS app (terminal 2 or in VSC/Intellij terminal window):
-   
-       /student-project$ mvn clean package -DskipTests
-       /student-project$ source ../.env && export ONOS_WEB_PASS=$ONOS_ADMIN_PASS
-       /student-project$ onos-app localhost reinstall target/student-project-1.0-SNAPSHOT.oar
-7. Start the topology (terminal 2), e.g.:
-   
-       sudo python3 mininet_topo.py
-9. Deactivate and activate ONOS apps (terminal 3):
-    
-       onos-app localhost deactivate org.onosproject.fwd
+
+3. **Terminal 2** – build and install the ONOS app, and deactivate reactive forwarding:
+
+       cd student-project
+       mvn clean package -DskipTests
+       source ../.env && export ONOS_WEB_PASS=$ONOS_ADMIN_PASS
+       onos-app localhost reinstall target/student-project-1.0-SNAPSHOT.oar
        onos-app localhost activate org.student.project
-11. Start the web app (terminal 4):
-    
-       _./web/run.sh_
-13. Open _http://localhost:8090_
+       onos-app localhost deactivate org.onosproject.fwd
+
+4. **Terminal 3** – start a topology (`mininet_topo.py`, `mininet_ring.py` or `mininet_tree.py`) and let ONOS discover the hosts:
+
+       sudo python3 topologies/mininet_topo.py
+       mininet> pingall          # fails (hosts are blocked), but ONOS learns the hosts
+
+5. **Terminal 4** – start the web app:
+
+       ./web/run.sh
+
+6. Open **https://localhost:8090** in a browser and accept the self-signed certificate warning.
