@@ -9,8 +9,8 @@ USERS_FILE=/tmp/onos-2.7.0/apache-karaf-4.2.9/etc/users.properties
 # Load the passwords from .env
 source .env
  
-if [ -z "$ONOS_ADMIN_PASS" ] || [ -z "$FLASK_ONOS_PASS" ]; then
-    echo "ERROR: set ONOS_ADMIN_PASS and FLASK_ONOS_PASS in .env (read README.MD)"
+if [ -z "$ONOS_ADMIN_PASS" ] || [ -z "$FLASK_ONOS_PASS" ] || [ -z "$FLASK_ONOS_USER" ]; then
+    echo "ERROR: set ONOS_ADMIN_PASS FLASK_ONOS_USER and FLASK_ONOS_PASS in .env (read README.MD)"
     exit 1
 fi
  

@@ -61,7 +61,6 @@ def init_app(app):
 
 ##### Web registration
 # Addition of a host (user) with a password. Returns False if the MAC is already registered.
-# Used by the web registration (Sign up) and by the add-user command.
 def add_user(mac, password):
     mac = mac.upper()   # Onos MACs are in uppercase
     db = get_db()
