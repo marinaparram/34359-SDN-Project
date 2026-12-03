@@ -34,10 +34,6 @@ def show_page(message=None, kind=None, status=200):     # Shows the page form &&
 def index():
     return show_page()
 
-
-
-
-
 LOGIN_ANSWERS = {
     "AUTHENTICATED":         ("{host} authenticated: connectivity requested with the other authenticated hosts.", "ok", 200),
     "ALREADY_AUTHENTICATED": ("{host} was already authenticated.", "info", 200),
