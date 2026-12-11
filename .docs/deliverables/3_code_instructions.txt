@@ -6,6 +6,7 @@ Code and installation instructions
 
 1. CONTENTS OF THE DELIVERABLES
 ---------------------------------------------------------------------
+  1_report.pdf      Complete report
   2_java_code.oar   Compiled ONOS application (org.student.project). 
   2_rest_api.zip    Web application (Flask + SQLite).
   2_code.zip        Mininet topologies (topologies/mininet_topo.py,
