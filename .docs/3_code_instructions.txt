@@ -1,0 +1,83 @@
+34359 Software Defined Networking - Project 10: Authentication Service
+Marina Parra Martínez
+
+Code and installation instructions
+=====================================================================
+
+1. CONTENTS OF THE DELIVERABLES
+---------------------------------------------------------------------
+  2_java_code.oar   Compiled ONOS application (org.student.project). 
+  2_rest_api.zip    Web application (Flask + SQLite).
+  2_code.zip        Mininet topologies (topologies/mininet_topo.py,
+                    mininet_ring.py, mininet_tree.py), setup_onos_users.sh,
+                    .env.example and README.md.
+  4_full_code.zip   Full source code of the project (everything above, plus
+                    the Java sources of the ONOS app in student-project/).
+
+                    Also available at https://github.com/marinaparram/34359-SDN-Project
+
+No credentials are included. The passwords are set by the user in a local .env
+file (step 2.2), this file is not part of the deliverables
+
+
+2. REQUIREMENTS AND FIRST-TIME SETUP
+---------------------------------------------------------------------
+2.1 Environment: the course VM, with ONOS 2.7.0 (built with bazel), Mininet with
+    Open vSwitch, Maven, Python 3 and openssl. Python packages:
+        pip3 install flask requests
+
+2.2 Unzip the code and create the .env file with your own passwords:
+        unzip 4_full_code.zip
+        cd 34359-SDN-Project
+        cp .env.example .env
+        nano .env        # set ONOS_ADMIN_PASS, FLASK_ONOS_USER and FLASK_ONOS_PASS
+
+All the commands below are run from the 34359-SDN-Project folder, unless noted.
+
+
+3. HOW TO RUN (one terminal per step)
+---------------------------------------------------------------------
+Terminal 1 - Start ONOS and wait until it has started:
+        cd ~/onos
+        bazel run onos-local -- clean
+
+Terminal 2 - Replace the ONOS default users (needed after every "clean"):
+        ./setup_onos_users.sh
+
+Terminal 2 - Install the ONOS app, using the compiled file:
+        source .env && export ONOS_WEB_PASS=$ONOS_ADMIN_PASS
+        onos-app localhost install 2_java_code.oar
+    or build it from the source code:
+        cd student-project
+        mvn clean package -DskipTests
+        onos-app localhost reinstall target/student-project-1.0-SNAPSHOT.oar
+        cd ..
+
+Terminal 3 - Start a topology (OpenFlow port 6633 for topo/tree, 6653 for ring):
+        sudo python3 topologies/mininet_topo.py
+    (or topologies/mininet_ring.py, topologies/mininet_tree.py)
+
+Terminal 4 - Deactivate the reactive forwarding and activate the project app:
+        onos-app localhost deactivate org.onosproject.fwd
+        onos-app localhost activate org.student.project
+
+Terminal 4 - Start the web application:
+        ./web/run.sh
+    The first run creates the SQLite database and a self-signed certificate.
+
+Browser - Open https://localhost:8090 and accept the certificate warning
+(the certificate is self-signed).
+
+
+4. QUICK CHECK
+---------------------------------------------------------------------
+  1. In Mininet:  pingall              -> 100% dropped (all hosts blocked).
+     This also lets ONOS discover the hosts, so they appear on the web.
+  2. On the web: register h1 (10.0.0.1) and h2 (10.0.0.2) with a password,
+     then log in with each of them.
+  3. In Mininet:  h1 ping -c 3 h2       -> replies received.
+  4. On the web: log out h1. h1 ping h2 is blocked again.
+
+To return to the initial state between tests:
+        onos-app localhost deactivate org.student.project
+        onos-app localhost activate org.student.project
